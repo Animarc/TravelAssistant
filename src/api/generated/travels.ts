@@ -2168,20 +2168,20 @@ export interface components {
             longitude: null | number | string;
         };
         UpdateActivityRequest: {
-            time: null | string;
-            name: null | string;
-            description: null | string;
-            importantInfo: null | string;
+            time?: null | string;
+            name?: null | string;
+            description?: null | string;
+            importantInfo?: null | string;
             /** Format: double */
-            price: null | number | string;
-            currency: null | string;
+            price?: null | number | string;
+            currency?: null | string;
             /** Format: double */
-            latitude: null | number | string;
+            latitude?: null | number | string;
             /** Format: double */
-            longitude: null | number | string;
-            type: null | string;
-            isOptional: null | boolean;
-            isDone: null | boolean;
+            longitude?: null | number | string;
+            type?: null | string;
+            isOptional?: null | boolean;
+            isDone?: null | boolean;
             transportMode?: null | string;
             /** Format: double */
             startLatitude?: null | number | string;
@@ -2191,6 +2191,8 @@ export interface components {
             endLatitude?: null | number | string;
             /** Format: double */
             endLongitude?: null | number | string;
+            /** @default false */
+            replaceDetails: boolean;
         };
         UpdateDayRequest: {
             title: string;

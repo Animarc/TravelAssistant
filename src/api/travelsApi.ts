@@ -50,8 +50,10 @@ export const travelsApi = {
   updateActivity: (tripId: string, dayId: string, activityId: string, activity: Activity) => apiRequest<ActivityDto>(TRAVELS_API_URL, `/api/trips/${tripId}/days/${dayId}/activities/${activityId}`, put({
     time: activity.time || null, name: activity.name, description: activity.description, importantInfo: activity.importantInfo ?? null,
     price: activity.price === undefined || activity.price === '' ? null : Number(activity.price), currency: activity.currency ?? null,
-    ...coordinates(activity.coordinates), ...transport(activity), type: activity.type ?? 'normal', isOptional: activity.isOptional ?? false, isDone: activity.isDone ?? false
+    ...coordinates(activity.coordinates), ...transport(activity), type: activity.type ?? 'normal', isOptional: activity.isOptional ?? false, replaceDetails: true
   })),
+  setActivityDone: (tripId: string, dayId: string, activityId: string, isDone: boolean) =>
+    apiRequest<ActivityDto>(TRAVELS_API_URL, `/api/trips/${tripId}/days/${dayId}/activities/${activityId}`, put({ isDone })),
   deleteActivity: (tripId: string, dayId: string, activityId: string) => apiRequest<void>(TRAVELS_API_URL, `/api/trips/${tripId}/days/${dayId}/activities/${activityId}`, { method: 'DELETE' }),
 
   createAccommodation: (tripId: string, item: Omit<Accommodation, 'id'>) => apiRequest<AccommodationDto>(TRAVELS_API_URL, `/api/trips/${tripId}/accommodations`, json({ ...item, ...coordinates(item.coordinates) })),

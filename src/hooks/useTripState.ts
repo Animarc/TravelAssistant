@@ -172,7 +172,7 @@ export const useTripState = (run: RemoteRunner) => {
     const existing = day?.activities[index];
     const dayId = remoteId(day?.id), activityId = remoteId(existing?.id);
     if (!dayId || !activityId) return Promise.resolve();
-    return run(async () => { await travelsApi.updateActivity(activeTrip.id, dayId, activityId, { ...activity, isDone: existing.isDone }); await refreshTrip(activeTrip.id); });
+    return run(async () => { await travelsApi.updateActivity(activeTrip.id, dayId, activityId, activity); await refreshTrip(activeTrip.id); });
   }, [activeTrip, canEditActiveTrip, refreshTrip, run]);
 
   const deleteActivity = useCallback((index: number) => {
@@ -184,10 +184,16 @@ export const useTripState = (run: RemoteRunner) => {
   }, [activeTrip, canEditActiveTrip, refreshTrip, run]);
 
   const toggleActivityDone = useCallback((index: number) => {
-    const day = activeTrip.days[activeTrip.currentDay], activity = day?.activities[index];
-    if (!activity) return Promise.resolve();
-    return updateActivity(index, { ...activity, isDone: !activity.isDone });
-  }, [activeTrip, updateActivity]);
+    if (!canEditActiveTrip) return Promise.resolve();
+    const day = activeTrip.days[activeTrip.currentDay];
+    const activity = day?.activities[index];
+    const dayId = remoteId(day?.id), activityId = remoteId(activity?.id);
+    if (!activity || !dayId || !activityId) return Promise.resolve();
+    return run(async () => {
+      await travelsApi.setActivityDone(activeTrip.id, dayId, activityId, !activity.isDone);
+      await refreshTrip(activeTrip.id);
+    });
+  }, [activeTrip, canEditActiveTrip, refreshTrip, run]);
 
   const addAccommodation = useCallback((item: Omit<Accommodation, 'id'>) => canEditActiveTrip ? run(async () => { await travelsApi.createAccommodation(activeTrip.id, item); await refreshTrip(activeTrip.id); }) : Promise.resolve(), [activeTrip.id, canEditActiveTrip, refreshTrip, run]);
   const updateAccommodation = useCallback((id: EntityId, item: Omit<Accommodation, 'id'>) => { const value = remoteId(id); return canEditActiveTrip && value ? run(async () => { await travelsApi.updateAccommodation(activeTrip.id, value, item); await refreshTrip(activeTrip.id); }) : Promise.resolve(); }, [activeTrip.id, canEditActiveTrip, refreshTrip, run]);
