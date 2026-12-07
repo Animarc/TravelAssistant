@@ -1,0 +1,26 @@
+name: Refresh SPA lockfile
+on:
+  push:
+    branches: [codex/spa-audit-20261207]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm audit fix --package-lock-only --ignore-scripts
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm run check
+      - name: Export verified lockfile diff
+        run: |
+          echo PATCH_BEGIN
+          git diff --binary -- package.json package-lock.json | gzip -c | base64 -w0
+          echo
+          echo PATCH_END
