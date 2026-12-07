@@ -71,9 +71,9 @@ remains configured in `vite.config.ts` while this repository is deployed there.
 
 MIT
 
-### Cabeceras de seguridad en producci�n
+### Cabeceras de seguridad en producción
 
-El build incluye CSP y pol�tica de referrer en todas las p�ginas generadas. Para
+El build incluye CSP y política de referrer en todas las páginas generadas. Para
 las cabeceras HTTP, configura una regla de respuesta en Cloudflare en el hostname
 proxificado de la SPA (`http.host eq "tabijilog.com"`). Usa **Set static**:
 
@@ -86,7 +86,7 @@ proxificado de la SPA (`http.host eq "tabijilog.com"`). Usa **Set static**:
 | `Referrer-Policy` | `no-referrer` |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
 
-La pol�tica de cabecera de CSP restringe el framing, en combinaci�n con la
-pol�tica de recursos del HTML. Comprueba las cabeceras del dominio publicado
-y valida el login social, el cat�logo, el mapa y la impresi�n tras publicar.
-Consulta la [documentaci�n de reglas de respuesta de Cloudflare](https://developers.cloudflare.com/rules/transform/response-header-modification/).
+La política de cabecera de CSP restringe el framing, en combinación con la
+política de recursos del HTML. Comprueba las cabeceras del dominio publicado
+y valida el login social, el catálogo, el mapa y la impresión tras publicar.
+Consulta la [documentación de reglas de respuesta de Cloudflare](https://developers.cloudflare.com/rules/transform/response-header-modification/).

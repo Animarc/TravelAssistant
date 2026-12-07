@@ -50,7 +50,7 @@ export const formatPrice = (price: number | string | undefined, currency: string
  * Format day range
  */
 export const formatDayRange = (fromDay: number, toDay: number, language: Language = 'es'): string => {
-  if (language === 'ja') return fromDay === toDay ? `${fromDay + 1}??` : `${fromDay + 1}?${toDay + 1}??`;
+  if (language === 'ja') return fromDay === toDay ? `${fromDay + 1}日目` : `${fromDay + 1}〜${toDay + 1}日目`;
   if (fromDay === toDay) {
     return `${translations[language].day} ${fromDay + 1}`;
   }
@@ -68,15 +68,15 @@ export const calculateNights = (fromDay: number, toDay: number): number => {
  * Get activity type icon
  */
 export const getActivityTypeIcon = (type?: string, transportMode?: string): string => {
-  if (type === 'transporte' && transportMode) return ({ vehicle: '??', train: '??', plane: '??' } as Record<string, string>)[transportMode] ?? '??';
+  if (type === 'transporte' && transportMode) return ({ vehicle: '🚗', train: '🚆', plane: '✈️' } as Record<string, string>)[transportMode] ?? '🚗';
   const icons: Record<string, string> = {
-    normal: '??',
-    vuelo: '??',
-    transporte: '??',
-    comida: '???',
-    visita: '???'
+    normal: '📌',
+    vuelo: '✈️',
+    transporte: '🚆',
+    comida: '🍽️',
+    visita: '🏛️'
   };
-  return icons[type || 'normal'] || '??';
+  return icons[type || 'normal'] || '📌';
 };
 
 /**
@@ -104,13 +104,13 @@ export const createGoogleMapsUrl = (
  */
 export const getShoppingCategoryIcon = (category: string): string => {
   const icons: Record<string, string> = {
-    transporte: '??',
-    entradas: '???',
-    electronica: '??',
-    documentos: '??',
-    otros: '??'
+    transporte: '🚆',
+    entradas: '🎟️',
+    electronica: '📱',
+    documentos: '📄',
+    otros: '📦'
   };
-  return icons[category] || '??';
+  return icons[category] || '📦';
 };
 
 const escapeHtml = (text: string): string =>
