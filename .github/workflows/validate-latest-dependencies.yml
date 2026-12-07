@@ -8,12 +8,12 @@ jobs:
   upgrade:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.1.0
         with:
-          node-version: '24'
+          node-version: '26'
       - name: Resolve latest stable npm releases
         shell: bash
         run: |
@@ -23,14 +23,15 @@ jobs:
           const p=JSON.parse(fs.readFileSync('package.json','utf8'));
           for(const k of ['dependencies','devDependencies']) {
             for(const n of Object.keys(p[k])) {
-              const version=JSON.parse(execFileSync('npm',['view',n+'@latest','version','--json'],{encoding:'utf8'}));
+              const versions=JSON.parse(execFileSync('npm',['view',n+(n==='typescript'?'@5':'@latest'),'version','--json'],{encoding:'utf8'}));
+              const version=Array.isArray(versions)?versions.at(-1):versions;
               console.log(n,p[k][n],version);
               p[k][n]=version;
             }
           }
           fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
           JS
-          npm install --package-lock-only --ignore-scripts
+          npm install --package-lock-only --ignore-scripts --strict-peer-deps
       - run: npm ci
       - run: npm audit --audit-level=moderate
       - run: npm run lint -- --max-warnings=0
