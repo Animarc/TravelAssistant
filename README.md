@@ -70,3 +70,23 @@ remains configured in `vite.config.ts` while this repository is deployed there.
 ## License
 
 MIT
+
+### Cabeceras de seguridad en producci�n
+
+El build incluye CSP y pol�tica de referrer en todas las p�ginas generadas. Para
+las cabeceras HTTP, configura una regla de respuesta en Cloudflare en el hostname
+proxificado de la SPA (`http.host eq "tabijilog.com"`). Usa **Set static**:
+
+| Cabecera | Valor |
+| --- | --- |
+| `Content-Security-Policy` | `frame-ancestors 'none'` |
+| `Strict-Transport-Security` | `max-age=31536000` |
+| `X-Frame-Options` | `DENY` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `no-referrer` |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
+
+La pol�tica de cabecera de CSP restringe el framing, en combinaci�n con la
+pol�tica de recursos del HTML. Comprueba las cabeceras del dominio publicado
+y valida el login social, el cat�logo, el mapa y la impresi�n tras publicar.
+Consulta la [documentaci�n de reglas de respuesta de Cloudflare](https://developers.cloudflare.com/rules/transform/response-header-modification/).

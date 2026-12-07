@@ -54,7 +54,8 @@
 .public-trip-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; max-height: 480px; overflow: auto; padding: 2px; }
 .public-trip-card { display: grid; grid-template-columns: 92px 1fr; min-height: 118px; padding: 0; overflow: hidden; text-align: left; border: 1px solid var(--border-color); border-radius: var(--radius-xl); background: var(--bg-translucent); cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
 .public-trip-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-.public-trip-cover { display: grid; place-content: center; color: white; background: linear-gradient(145deg,var(--bg-action),var(--bg-secondary)); background-size: cover; background-position: center; text-align: center; }
+.public-trip-cover { position: relative; isolation: isolate; display: grid; place-content: center; color: white; background: linear-gradient(145deg,var(--bg-action),var(--bg-secondary)); background-size: cover; background-position: center; text-align: center; }
+.public-trip-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; filter: brightness(.65); }
 .public-trip-cover b { font-size: 1.5rem; }.public-trip-cover small { font-size: .7rem; text-transform: uppercase; }
 .public-trip-copy { display: flex; flex-direction: column; gap: .35rem; min-width: 0; padding: .9rem; }
 .public-trip-copy strong { color: var(--color-primary); }.public-trip-copy small { color: var(--color-accent-dark); font-weight: 700; }.public-trip-copy > span { display: -webkit-box; overflow: hidden; color: var(--text-secondary); font-size: .78rem; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

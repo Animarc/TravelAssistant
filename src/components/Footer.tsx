@@ -10,6 +10,8 @@ const Footer = () => {
       <p>
         {t('footerBeta')} | {t('footerContact')}:{' '}
         <a href="mailto:support@tabijilog.com">support@tabijilog.com</a>
+        {' | '}<a href="/privacy/" lang="es">Privacidad</a>
+        {' | '}<a href="/terms/" lang="es">Condiciones</a>
       </p>
     </footer>
   );
