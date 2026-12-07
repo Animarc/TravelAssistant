@@ -1,5 +1,5 @@
 import type { TranslationKey } from '../../i18n/translations';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
@@ -18,28 +18,20 @@ const ShoppingModal = ({ editId, onClose }: ShoppingModalProps) => {
   const [validationError, setValidationError] = useState<TranslationKey | null>(null);
   const { isSubmitting, submitOnce } = useSubmitLock();
 
-  const [formData, setFormData] = useState({
+  const item = isEditing ? state.shoppingItems.find(entry => entry.id === editId) : undefined;
+  const [formData, setFormData] = useState(() => item ? {
+    name: item.name,
+    category: item.category,
+    price: item.price.toString(),
+    currency: item.currency,
+    link: item.link || ''
+  } : {
     name: '',
     category: 'otros' as ShoppingCategory,
     price: '',
     currency: tripCurrency,
     link: ''
   });
-
-  useEffect(() => {
-    if (isEditing) {
-      const item = state.shoppingItems.find(i => i.id === editId);
-      if (item) {
-        setFormData({
-          name: item.name,
-          category: item.category,
-          price: item.price.toString(),
-          currency: item.currency,
-          link: item.link || ''
-        });
-      }
-    }
-  }, [isEditing, editId, state.shoppingItems]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

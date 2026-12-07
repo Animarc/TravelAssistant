@@ -30,10 +30,12 @@ export const useAppState = () => {
     operation.setError
   );
 
-  useEffect(() => {
+  const [previousLocation, setPreviousLocation] = useState(location);
+  if (previousLocation !== location) {
+    setPreviousLocation(location);
     const locale = homeLanguage(location.pathname);
     if (location.pathname !== '/' && locale && !location.search) setLanguageState(locale);
-  }, [location.pathname, location.search]);
+  }
 
   useEffect(() => {
     localStorage.setItem('travelAssistantLang', language);

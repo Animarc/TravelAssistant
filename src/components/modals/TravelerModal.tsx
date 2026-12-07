@@ -1,5 +1,5 @@
 import type { TranslationKey } from '../../i18n/translations';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
@@ -17,7 +17,16 @@ const TravelerModal = ({ editId, onClose }: TravelerModalProps) => {
   const [validationError, setValidationError] = useState<TranslationKey | null>(null);
   const { isSubmitting, submitOnce } = useSubmitLock();
 
-  const [formData, setFormData] = useState({
+  const traveler = isEditing ? state.travelers.find(entry => entry.id === editId) : undefined;
+  const [formData, setFormData] = useState(() => traveler ? {
+    firstName: traveler.firstName,
+    lastName: traveler.lastName,
+    age: traveler.age?.toString() ?? '',
+    email: traveler.email || '',
+    phonePrefix: traveler.phonePrefix || '',
+    phone: traveler.phone || '',
+    paysBudget: traveler.paysBudget
+  } : {
     firstName: '',
     lastName: '',
     age: '',
@@ -27,27 +36,9 @@ const TravelerModal = ({ editId, onClose }: TravelerModalProps) => {
     paysBudget: true
   });
 
-  const [documents, setDocuments] = useState<TravelerDocument[]>([]);
+  const [documents, setDocuments] = useState<TravelerDocument[]>(() => traveler?.documents ?? []);
   const [newDocType, setNewDocType] = useState<DocumentType | ''>('');
   const [newDocNumber, setNewDocNumber] = useState('');
-
-  useEffect(() => {
-    if (isEditing) {
-      const traveler = state.travelers.find(t => t.id === editId);
-      if (traveler) {
-        setFormData({
-          firstName: traveler.firstName,
-          lastName: traveler.lastName,
-          age: traveler.age?.toString() ?? '',
-          email: traveler.email || '',
-          phonePrefix: traveler.phonePrefix || '',
-          phone: traveler.phone || '',
-          paysBudget: traveler.paysBudget
-        });
-        setDocuments(traveler.documents || []);
-      }
-    }
-  }, [isEditing, editId, state.travelers]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
