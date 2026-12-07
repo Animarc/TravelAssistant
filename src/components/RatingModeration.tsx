@@ -18,7 +18,12 @@ export default function RatingModeration({ language }: { language: Language }) {
     catch (problem) { if (active.current) setError(getErrorKey(problem)); }
     finally { lock.current = false; if (active.current) setBusy(false); }
   };
-  useEffect(() => { active.current = true; void load(); return () => { active.current = false; }; }, []);
+  useEffect(() => {
+    active.current = true;
+    let cancelled = false;
+    queueMicrotask(() => { if (!cancelled) void load(); });
+    return () => { cancelled = true; active.current = false; };
+  }, []);
   const reload = (skip = 0) => {
     if (lock.current) return;
     setBusy(true);
