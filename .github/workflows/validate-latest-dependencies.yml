@@ -29,18 +29,31 @@ jobs:
               p[k][n]=version;
             }
           }
+          p.scripts.lint='eslint . --max-warnings=0';
           fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
+          for(const name of ['deploy.yml','deploy-pages.yml']) {
+            const file='.github/workflows/'+name;
+            let source=fs.readFileSync(file,'utf8');
+            for(const [from,to] of [
+              ['checkout@v4','checkout@v7.0.1'], ['setup-node@v4','setup-node@v7.1.0'],
+              ['upload-pages-artifact@v3','upload-pages-artifact@v5.0.0'], ['deploy-pages@v4','deploy-pages@v5.0.1'],
+              ['configure-pages@v4','configure-pages@v6.0.0'], ['configure-pages@v5','configure-pages@v6.0.0'],
+              ["node-version: '24'","node-version: '26'"]
+            ]) source=source.replaceAll(from,to);
+            fs.writeFileSync(file,source);
+          }
           JS
+          rm package-lock.json
           npm install --package-lock-only --ignore-scripts --strict-peer-deps
       - run: npm ci
       - run: npm audit --audit-level=moderate
-      - run: npm run lint -- --max-warnings=0
+      - run: npm run lint
       - run: npm test
       - run: npm run build
       - name: Export dependency diff
         if: always()
         run: |
           echo PATCH_BEGIN
-          git diff --binary -- package.json package-lock.json Directory.Packages.props | gzip -c | base64 -w0
+          git diff --binary -- . ':!.github/workflows/validate-latest-dependencies.yml' | gzip -c | base64 -w0
           echo
           echo PATCH_END
