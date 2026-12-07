@@ -1,5 +1,5 @@
 import type { TranslationKey } from '../../i18n/translations';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
@@ -18,7 +18,13 @@ const ActivityModal = ({ editIndex, onClose }: ActivityModalProps) => {
   const [validationError, setValidationError] = useState<TranslationKey | null>(null);
   const { isSubmitting, submitOnce } = useSubmitLock();
 
-  const [formData, setFormData] = useState<Partial<Activity>>({
+  const activity = isEditing ? state.days[state.currentDay]?.activities[editIndex] : undefined;
+  const [formData, setFormData] = useState<Partial<Activity>>(() => activity ? {
+    ...activity,
+    type: activity.type === 'vuelo' ? 'transporte' : activity.type,
+    transportMode: activity.transportMode ?? (activity.type === 'vuelo' ? 'plane' : 'vehicle'),
+    price: activity.price?.toString() || ''
+  } : {
     time: '',
     name: '',
     description: '',
@@ -30,20 +36,7 @@ const ActivityModal = ({ editIndex, onClose }: ActivityModalProps) => {
     coordinates: undefined
   });
 
-  const [route, setRoute] = useState({ startLat: '', startLng: '', endLat: '', endLng: '' });
-
-  useEffect(() => {
-    if (isEditing && state.days[state.currentDay]?.activities[editIndex]) {
-      const activity = state.days[state.currentDay].activities[editIndex];
-      setFormData({
-        ...activity,
-        type: activity.type === 'vuelo' ? 'transporte' : activity.type,
-        transportMode: activity.transportMode ?? (activity.type === 'vuelo' ? 'plane' : 'vehicle'),
-        price: activity.price?.toString() || ''
-      });
-      setRoute({ startLat: activity.startCoordinates?.[0]?.toString() ?? '', startLng: activity.startCoordinates?.[1]?.toString() ?? '', endLat: activity.endCoordinates?.[0]?.toString() ?? '', endLng: activity.endCoordinates?.[1]?.toString() ?? '' });
-    }
-  }, [isEditing, editIndex, state.currentDay, state.days]);
+  const [route, setRoute] = useState(() => ({ startLat: activity?.startCoordinates?.[0]?.toString() ?? '', startLng: activity?.startCoordinates?.[1]?.toString() ?? '', endLat: activity?.endCoordinates?.[0]?.toString() ?? '', endLng: activity?.endCoordinates?.[1]?.toString() ?? '' }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

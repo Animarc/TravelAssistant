@@ -1,5 +1,5 @@
 import type { TranslationKey } from '../i18n/translations';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError } from '../api/client';
 import { sessionApi } from '../api/sessionApi';
 import { useApp } from '../context/AppContext';
@@ -8,13 +8,13 @@ import { getErrorKey } from '../hooks/useAsyncOperation';
 const PasswordResetView = ({ confirm = false, onBack }: { confirm?: boolean; onBack?: () => void }) => {
   const { state } = useApp();
   const { t } = useTranslation(state.language);
-  const token = useRef(new URLSearchParams(window.location.search).get('token'));
+  const [token] = useState(() => new URLSearchParams(window.location.search).get('token'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
-  const [invalid, setInvalid] = useState(confirm && !token.current);
+  const [invalid, setInvalid] = useState(confirm && !token);
   const [error, setError] = useState<TranslationKey | null>(null);
   useEffect(() => { if (confirm) { const url = new URL(window.location.href); url.searchParams.delete('token'); window.history.replaceState(window.history.state, '', url); } }, [confirm]);
   const submit = async (event: FormEvent) => {
@@ -26,7 +26,7 @@ const PasswordResetView = ({ confirm = false, onBack }: { confirm?: boolean; onB
       if (confirm) {
         const url = new URL(window.location.href); url.searchParams.delete('token');
         window.history.replaceState(window.history.state, '', url);
-        await sessionApi.resetPassword(token.current!, password);
+        await sessionApi.resetPassword(token!, password);
       } else await sessionApi.requestPasswordReset(email);
       setDone(true); setPassword(''); setRepeat('');
     } catch (reason) {

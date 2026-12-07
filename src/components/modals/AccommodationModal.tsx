@@ -1,6 +1,6 @@
 import { formatDayRange } from '../../utils';
 import type { TranslationKey } from '../../i18n/translations';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
@@ -19,7 +19,16 @@ const AccommodationModal = ({ editId, onClose }: AccommodationModalProps) => {
   const [validationError, setValidationError] = useState<TranslationKey | null>(null);
   const { isSubmitting, submitOnce } = useSubmitLock();
 
-  const [formData, setFormData] = useState({
+  const acc = isEditing ? state.accommodations.find(entry => entry.id === editId) : undefined;
+  const [formData, setFormData] = useState(() => acc ? {
+    name: acc.name,
+    price: acc.price.toString(),
+    link: acc.link || '',
+    fromDay: acc.fromDay,
+    toDay: acc.toDay,
+    lat: acc.coordinates?.[0]?.toString() || '',
+    lng: acc.coordinates?.[1]?.toString() || ''
+  } : {
     name: '',
     price: '',
     link: '',
@@ -28,23 +37,6 @@ const AccommodationModal = ({ editId, onClose }: AccommodationModalProps) => {
     lat: '',
     lng: ''
   });
-
-  useEffect(() => {
-    if (isEditing) {
-      const acc = state.accommodations.find(a => a.id === editId);
-      if (acc) {
-        setFormData({
-          name: acc.name,
-          price: acc.price.toString(),
-          link: acc.link || '',
-          fromDay: acc.fromDay,
-          toDay: acc.toDay,
-          lat: acc.coordinates?.[0]?.toString() || '',
-          lng: acc.coordinates?.[1]?.toString() || ''
-        });
-      }
-    }
-  }, [isEditing, editId, state.accommodations]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

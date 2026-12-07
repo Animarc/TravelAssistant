@@ -18,12 +18,17 @@ const AccountView = () => {
     removeMember, acceptInvitation, declineInvitation
   } = useApp();
   const { t } = useTranslation(state.language);
-  const [canModerate, setCanModerate] = useState(false);
+  const moderatorId = state.isAuthenticated ? state.user?.userId : undefined;
+  const [moderator, setModerator] = useState<{ id: string; allowed: boolean }>();
+  const canModerate = !!moderatorId && moderator?.id === moderatorId && moderator.allowed;
   useEffect(() => {
-    let active = true; setCanModerate(false);
-    if (state.isAuthenticated) void travelsApi.moderationAccess().then(result => { if (active) setCanModerate(result.canModerate); }).catch(() => { /* Access stays closed if unavailable. */ });
+    if (!moderatorId) return;
+    let active = true;
+    void travelsApi.moderationAccess()
+      .then(result => { if (active) setModerator({ id: moderatorId, allowed: result.canModerate }); })
+      .catch(() => { if (active) setModerator({ id: moderatorId, allowed: false }); });
     return () => { active = false; };
-  }, [state.isAuthenticated, state.user?.userId]);
+  }, [moderatorId]);
   const [activeSection, setActiveSection] = useState<'trips' | 'explore' | 'create' | 'invitations' | 'moderation'>('trips');
   const accountSections: { id: typeof activeSection; label: TranslationKey; icon: string }[] = [
     { id: 'trips', label: 'myTrips', icon: '▦' },

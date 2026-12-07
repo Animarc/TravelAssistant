@@ -13,12 +13,18 @@ export default function RatingModeration({ language }: { language: Language }) {
   const active = useRef(false), lock = useRef(false);
   const load = async (skip = 0) => {
     if (lock.current) return;
-    lock.current = true; setBusy(true); setError(null);
+    lock.current = true;
     try { const page = await travelsApi.ratingReports(skip); if (active.current) { setReports(current => skip ? [...current, ...page.filter(item => !current.some(r => r.id === item.id))] : page); setMore(page.length === 50); } }
     catch (problem) { if (active.current) setError(getErrorKey(problem)); }
     finally { lock.current = false; if (active.current) setBusy(false); }
   };
   useEffect(() => { active.current = true; void load(); return () => { active.current = false; }; }, []);
+  const reload = (skip = 0) => {
+    if (lock.current) return;
+    setBusy(true);
+    setError(null);
+    void load(skip);
+  };
   const resolve = async (id: string, remove: boolean) => {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError(null); setNotice(null);
@@ -27,7 +33,7 @@ export default function RatingModeration({ language }: { language: Language }) {
     finally { lock.current = false; if (active.current) setBusy(false); }
   };
   return <section className="account-section moderation-panel" aria-busy={busy}>
-    <div className="account-section-heading"><h2>{t('moderation')}</h2><button className="secondary-button" disabled={busy} onClick={() => void load()}>{t('refreshReports')}</button></div>
+    <div className="account-section-heading"><h2>{t('moderation')}</h2><button className="secondary-button" disabled={busy} onClick={() => reload()}>{t('refreshReports')}</button></div>
     {busy && <p role="status">{t('loading')}</p>}{error && <p role="alert" className="form-error">{t(error)}</p>}{notice && <p role="status">{t(notice)}</p>}
     {!busy && !error && reports.length === 0 && <p>{t('noReports')}</p>}
     {reports.map(report => <article className="moderation-report" key={report.id}>
@@ -35,6 +41,6 @@ export default function RatingModeration({ language }: { language: Language }) {
       <small>{t(report.kind === 'trip' ? 'tripRating' : 'rateThisUser')}</small>{report.review && <blockquote>{report.review}</blockquote>}<p><strong>{t('reportReason')}: </strong>{report.reason}</p>
       {confirm === report.id ? <div><p>{t('confirmRemoveRating')}</p><div className="rating-actions"><button className="danger-button" disabled={busy} onClick={() => void resolve(report.id, true)}>{t('removeRating')}</button><button className="secondary-button" disabled={busy} onClick={() => setConfirm(null)}>{t('cancel')}</button></div></div> : <div className="rating-actions"><button className="secondary-button" disabled={busy} onClick={() => void resolve(report.id, false)}>{t('dismissReport')}</button><button className="danger-button" disabled={busy} onClick={() => setConfirm(report.id)}>{t('removeRating')}</button></div>}
     </article>)}
-    {more && <button disabled={busy} onClick={() => void load(reports.length)}>{t('moreReports')}</button>}
+    {more && <button disabled={busy} onClick={() => reload(reports.length)}>{t('moreReports')}</button>}
   </section>;
 }

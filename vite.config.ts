@@ -14,10 +14,10 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          maps: ['leaflet']
+        codeSplitting: {
+          groups: [{ name: 'maps', test: /[/\\]node_modules[/\\]leaflet[/\\]/ }]
         }
       }
     }

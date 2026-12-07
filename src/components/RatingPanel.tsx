@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { TripRatingDto } from '../api/contracts';
 import type { Language } from '../types';
 import type { TranslationKey } from '../i18n/translations';
@@ -16,7 +16,7 @@ export default function RatingPanel(props: Props) {
   const [value, setValue] = useState<TripRatingDto>({ averageRating: props.initialAverage, ratingCount: props.initialCount, canRate: false, reviews: [] });
   const [score, setScore] = useState(0), [review, setReview] = useState(''), [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [retry, setRetry] = useState(0), [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<TranslationKey | null>(null), [notice, setNotice] = useState<TranslationKey | null>(null);
-  const callbacks = useRef(props); callbacks.current = props;
+  const load = useEffectEvent(() => props.load());
   const mounted = useRef(false), locked = useRef(false);
   const apply = (result: TripRatingDto) => { setValue(result); setScore(result.userRating ?? 0); setReview(result.userReview ?? ''); };
   useEffect(() => {
@@ -24,8 +24,8 @@ export default function RatingPanel(props: Props) {
     return () => { mounted.current = false; };
   }, []);
   useEffect(() => {
-    let active = true; setLoading(true); setError(null);
-    void callbacks.current.load().then(result => { if (active) apply(result); }).catch(reason => { if (active) setError(getErrorKey(reason)); }).finally(() => { if (active) setLoading(false); });
+    let active = true;
+    void load().then(result => { if (active) apply(result); }).catch(reason => { if (active) setError(getErrorKey(reason)); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [retry]);
   const mutate = async (operation: () => Promise<TripRatingDto>, message: TranslationKey) => {
@@ -47,7 +47,7 @@ export default function RatingPanel(props: Props) {
     {!props.authenticated && <small>{t('loginToRate')}</small>}
     {!loading && !error && props.authenticated && !value.canRate && <small>{t(value.isBlocked ? 'ratingRemoved' : companion ? 'cannotRateOwnUser' : 'cannotRateOwnTrip')}</small>}
     {notice && <p role="status">{t(notice)}</p>}
-    {error && <p role="alert" className="form-error">{t(error)} {!value.canRate && <button type="button" disabled={loading} onClick={() => setRetry(n => n + 1)}>{t('retry')}</button>}</p>}
+    {error && <p role="alert" className="form-error">{t(error)} {!value.canRate && <button type="button" disabled={loading} onClick={() => { setLoading(true); setError(null); setRetry(n => n + 1); }}>{t('retry')}</button>}</p>}
     {props.expanded && !loading && <section className="reviews-list"><h2>{t(companion ? 'travelerReviews' : 'travelerOpinions')}</h2><p className="account-helper">{t(companion ? 'companionRatingRules' : 'tripRatingRules')}</p>{value.reviews.length === 0 ? <p className="empty-state">{t('noReviewsYet')}</p> : value.reviews.map(item => <article key={`${item.authorId ?? item.username}-${item.updatedAt}`}><header><strong>@{item.username}</strong><span aria-label={`${item.score} ${t('stars')}`}>{'★'.repeat(item.score)}</span></header><p>{item.review}</p>{props.authenticated && item.authorId && !item.isOwn && <ReviewReport key={item.updatedAt} target={{ kind: companion ? 'user' : 'trip', tripId: props.tripId, ratedUserId: props.userId, authorId: item.authorId }} language={props.language} />}</article>)}</section>}
   </div>;
 }

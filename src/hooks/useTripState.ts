@@ -26,17 +26,19 @@ export const useTripState = (run: RemoteRunner) => {
   const location = useLocation();
   const locationPathRef = useRef(location.pathname);
   const previewReturnRef = useRef<TripUiState | null>(null);
-  locationPathRef.current = location.pathname;
+  useEffect(() => { locationPathRef.current = location.pathname; }, [location.pathname]);
   const [store, setStore] = useState<TripUiState>({ trips: [], activeTripId: '', currentView: 'planning', lastTripView: 'planning', publicPreview: false });
   const activeTrip = store.trips.find(trip => trip.id === store.activeTripId) ?? store.trips[0] ?? emptyTrip;
   const canEditActiveTrip = activeTrip.capabilities?.canEdit === true && !store.publicPreview;
 
-  useEffect(() => {
+  const [previousPath, setPreviousPath] = useState<string>();
+  if (previousPath !== location.pathname) {
+    setPreviousPath(location.pathname);
     const routeView = routeViews.get(location.pathname.replace(/\/$/, '') || '/');
-    if (routeView) setStore(previous => previous.currentView === routeView ? previous : {
-      ...previous, currentView: routeView, lastTripView: (routeView === 'account' || routeView === 'settings') ? previous.lastTripView : routeView
-    });
-  }, [location.pathname]);
+    if (routeView && routeView !== store.currentView) {
+      setStore({ ...store, currentView: routeView, lastTripView: routeView === 'account' || routeView === 'settings' ? store.lastTripView : routeView });
+    }
+  }
 
   const setRemoteTrips = useCallback((trips: Trip[]) => {
     setStore(previous => previous.publicPreview ? previous : ({
